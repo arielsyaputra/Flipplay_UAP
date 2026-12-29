@@ -20,7 +20,10 @@ class MediaResource extends JsonResource
             'thumbnail_path' => $this->thumbnail_path,
             'thumbnail_url' => $this->thumbnail_path
                 ? url(Storage::disk('public')->url($this->thumbnail_path))
-                : null,
+                : $this->thumbnail_url,
+            'stream_url' => $this->stream_url,
+            'stream_type' => $this->stream_type,
+            'source' => $this->source,
             'collections_count' => $this->whenCounted('users'),
             'users' => UserResource::collection($this->whenLoaded('users')),
             'created_at' => $this->created_at?->toIso8601String(),

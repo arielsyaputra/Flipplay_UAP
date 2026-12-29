@@ -16,6 +16,11 @@ class Media extends Model
         'release_year',
         'description',
         'thumbnail_path',
+        'thumbnail_url',
+        'stream_url',
+        'stream_type',
+        'source',
+        'external_id',
     ];
 
     protected function casts(): array

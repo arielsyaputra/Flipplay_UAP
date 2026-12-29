@@ -4,43 +4,120 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FlipPlay - Temukan Hiburanmu</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0a0a'/%3E%3Ctext x='32' y='47' font-family='Arial' font-weight='900' font-style='italic' font-size='42' text-anchor='middle' fill='%23f3f1ec'%3EF%3C/text%3E%3C/svg%3E">
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
-    <header class="topbar">
-        <a class="brand" href="index.html">Flip<span>Play</span></a>
-        <nav id="navigation">
-            <a href="index.html">Beranda</a>
-            <a id="creator-menu" class="hidden" href="creator.html">Creator Studio</a>
-            <a id="login-menu" href="login.html">Login</a>
-            <a id="register-menu" href="register.html">Daftar</a>
-            <button id="logout-button" class="link-button hidden" type="button">Logout</button>
-        </nav>
-    </header>
-    <main class="container">
-        <section class="hero">
-            <p class="eyebrow">YOUR ENTERTAINMENT SPACE</p>
-            <h1>Temukan tontonan dan hiburan favoritmu.</h1>
-            <p>Jelajahi koleksi film, series, game, dan musik di FlipPlay.</p>
+<body class="page-home">
+<header class="topbar">
+    <a class="brand" href="index.html">FlipPlay</a>
+    <nav class="nav-center" aria-label="Navigasi utama">
+        <a href="index.html">Beranda</a>
+        <a href="#catalog">Katalog</a>
+        <a id="creator-menu" class="hidden" href="creator.html">Creator Studio</a>
+    </nav>
+    <nav class="nav-right" aria-label="Akun">
+        <a id="login-menu" href="login.html">Login</a>
+        <a id="register-menu" href="register.html">Daftar</a>
+        <button id="logout-button" class="link-button hidden" type="button">Logout</button>
+    </nav>
+</header>
+
+<main>
+    <section class="hero">
+        <h1 class="sr-only">FlipPlay - Temukan tontonan dan hiburan favoritmu</h1>
+        <div class="hero-word" id="hero-word" aria-hidden="true">FlipPlay</div>
+        <span class="side side-left" aria-hidden="true">Archive — 2026</span>
+        <span class="side side-right" aria-hidden="true">Film · Series · Game · Musik</span>
+        <div class="chrome" aria-hidden="true">
+            <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="chromeGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#ffffff"/>
+                        <stop offset="0.16" stop-color="#c9c9c9"/>
+                        <stop offset="0.3" stop-color="#ffffff"/>
+                        <stop offset="0.44" stop-color="#6b6b6b"/>
+                        <stop offset="0.56" stop-color="#f5f5f5"/>
+                        <stop offset="0.7" stop-color="#3a3a3a"/>
+                        <stop offset="0.84" stop-color="#e8e8e8"/>
+                        <stop offset="1" stop-color="#8a8a8a"/>
+                    </linearGradient>
+                    <linearGradient id="chromeHi" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#ffffff" stop-opacity="1"/>
+                        <stop offset="0.6" stop-color="#ffffff" stop-opacity="0"/>
+                    </linearGradient>
+                    <filter id="softShadow" x="-40%" y="-40%" width="180%" height="180%">
+                        <feGaussianBlur stdDeviation="12"/>
+                    </filter>
+                </defs>
+                <ellipse cx="160" cy="192" rx="104" ry="16" fill="#000" opacity="0.55" filter="url(#softShadow)"/>
+                <g transform="rotate(-16 160 110)">
+                    <ellipse cx="160" cy="110" rx="112" ry="48" fill="none" stroke="url(#chromeGrad)" stroke-width="30"/>
+                    <ellipse cx="160" cy="110" rx="112" ry="48" fill="none" stroke="url(#chromeHi)" stroke-width="8" opacity=".8" transform="translate(0,-9)"/>
+                    <ellipse cx="160" cy="110" rx="112" ry="48" fill="none" stroke="#000" stroke-width="3" opacity=".35" stroke-dasharray="190 520" stroke-dashoffset="60"/>
+                </g>
+            </svg>
+        </div>
+        <div class="hero-copy">
+            <p class="hero-tag">film, series, game, music.</p>
+            <p class="hero-sub">Temukan tontonan dan hiburan favoritmu di FlipPlay.</p>
             <div class="hero-actions">
-                <a class="button" href="#catalog">Jelajahi Konten</a>
-                <a class="button button-outline" href="register.html">Buat Akun</a>
+                <a class="btn btn-solid" href="#catalog">Jelajahi Konten</a>
+                <a class="btn btn-line" href="register.html">Buat Akun</a>
             </div>
-        </section>
-        <section id="catalog" class="section">
-            <div class="section-heading">
-                <div><p class="eyebrow">FLIPPLAY CATALOG</p><h2>Katalog Konten</h2></div>
-                <button id="refresh-button" class="button button-outline" type="button">Muat Ulang</button>
+        </div>
+        <button class="replay" id="replay-button" type="button">Replay</button>
+    </section>
+
+    <section id="catalog" class="catalog">
+        <header class="catalog-head">
+            <p class="crumb">Home / Katalog</p>
+            <h2 class="display">katalog</h2>
+            <div class="catalog-actions">
+                <button id="refresh-button" class="button" type="button">Muat Ulang</button>
+                <span class="badge-note">Film · Series · Game · Musik</span>
             </div>
-            <p id="status-message" class="status" role="status">Memuat konten...</p>
-            <div id="media-list" class="media-grid"></div>
-            <div id="pagination" class="pagination"></div>
-        </section>
-    </main>
-    <footer>© 2026 FlipPlay. Discover something worth your time.</footer>
-    <script src="config.js"></script>
-    <script src="js/api.js"></script>
-    <script src="js/common.js"></script>
-    <script src="js/home.js"></script>
+        </header>
+        <div id="catalog-search" class="catalog-search hidden">
+            <form id="search-form" class="search-bar" role="search">
+                <input id="search-input" name="search" type="search" placeholder="Cari judul, genre, atau artis..." maxlength="100" autocomplete="off" aria-label="Cari konten">
+                <button class="button" type="submit">Cari</button>
+            </form>
+            <div class="filter-chips" role="group" aria-label="Filter jenis konten">
+                <button class="chip is-active" type="button" data-type="">Semua</button>
+                <button class="chip" type="button" data-type="film">Film</button>
+                <button class="chip" type="button" data-type="series">Series</button>
+                <button class="chip" type="button" data-type="music">Musik</button>
+            </div>
+        </div>
+        <div id="catalog-lock" class="catalog-lock">
+            <p>Login dulu untuk mencari dan menonton konten.</p>
+            <a class="button button-outline" href="login.html">Login</a>
+        </div>
+        <p id="status-message" class="status" role="status">Memuat konten...</p>
+        <div class="deck">
+            <button class="deck-arrow deck-prev" id="deck-prev" type="button" aria-label="Sebelumnya">&larr;</button>
+            <div id="media-list" class="deck-stage"></div>
+            <button class="deck-arrow deck-next" id="deck-next" type="button" aria-label="Berikutnya">&rarr;</button>
+        </div>
+        <div id="pagination" class="pagination"></div>
+    </section>
+</main>
+<footer>© 2026 FlipPlay. Discover something worth your time.</footer>
+<div id="player-modal" class="player-modal hidden" role="dialog" aria-modal="true" aria-labelledby="player-title">
+    <div class="player-backdrop" data-close="1"></div>
+    <div class="player-dialog">
+        <button class="player-close" id="player-close" type="button" aria-label="Tutup">&times;</button>
+        <div class="player-stage" id="player-stage"></div>
+        <div class="player-info">
+            <p class="crumb" id="player-type"></p>
+            <h3 id="player-title"></h3>
+            <p class="muted" id="player-meta"></p>
+        </div>
+    </div>
+</div>
+<script src="config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
+<script src="js/home.js"></script>
 </body>
 </html>

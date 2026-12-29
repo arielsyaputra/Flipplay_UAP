@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class MediaController extends Controller
 {
@@ -17,12 +18,21 @@ class MediaController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $filters = $request->validate([
-            'search' => ['sometimes', 'string', 'max:100'],
+            'search' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'type' => ['sometimes', 'nullable', Rule::in(['film', 'series', 'game', 'music'])],
         ]);
 
         $items = Media::query()
-            ->when(isset($filters['search']) && $filters['search'] !== '', function ($query) use ($filters): void {
-                $query->where('title', 'like', '%' . $filters['search'] . '%');
+            ->when(!empty($filters['search']), function ($query) use ($filters): void {
+                $term = '%' . $filters['search'] . '%';
+                $query->where(function ($sub) use ($term): void {
+                    $sub->where('title', 'like', $term)
+                        ->orWhere('genre', 'like', $term)
+                        ->orWhere('description', 'like', $term);
+                });
+            })
+            ->when(!empty($filters['type']), function ($query) use ($filters): void {
+                $query->where('type', $filters['type']);
             })
             ->withCount('users')
             ->orderBy('id')

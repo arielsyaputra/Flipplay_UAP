@@ -37,12 +37,13 @@ flipplay-api/
 
 1. **JWT Authentication** — register, login, me, logout. Logout memasukkan token ke blacklist (JWT tidak dapat dipakai ulang).
 2. **Middleware & RBAC** — route publik dan protected dipisah dengan `auth:api`; role `user` (default) dan `creator`; middleware `role:creator`; `401` untuk belum login/token tidak valid dan `403` untuk role tidak sesuai.
-3. **Katalog Media** — publik dapat melihat daftar dan detail media (`GET /api/media`, `GET /api/media/{media}`).
+3. **Katalog Media** — publik dapat melihat daftar dan detail media (`GET /api/media`, `GET /api/media/{media}`). Mendukung query `search` (cari di judul, genre, dan deskripsi) dan `type` (`film`, `series`, `game`, `music`) sekaligus pagination.
 4. **Koleksi Pengguna** — pengguna dapat melihat, menambah, dan menghapus media pada koleksinya sendiri.
 5. **Creator Studio** — CRUD media khusus role `creator` (`/api/creator/media`) dengan upload thumbnail (JPG/JPEG/PNG/WEBP, maks 10 MB) yang disimpan di `storage/app/public/media/thumbnails/` dan URL publik dikembalikan di `thumbnail_url`.
-6. **Frontend** — Beranda (katalog dengan pagination), Login, Register, dan Creator Studio (tambah/edit/hapus konten, upload thumbnail, validasi per field, penanganan 401). Menu Creator Studio hanya tampil untuk role `creator`.
-7. **Keamanan konfigurasi** — kredensial database dan `JWT_SECRET` disimpan di `.env` (tidak ditulis di source code, tidak di-commit).
-8. **Postman Collection** — seluruh endpoint dapat diuji dengan koleksi di folder `postman/`.
+6. **Frontend** — Beranda (hero sinematik + katalog model deck/carousel dengan pagination), Login, Register, dan Creator Studio (tambah/edit/hapus konten, upload thumbnail, validasi per field, penanganan 401). Setelah login, pengguna bisa mencari konten, memfilter jenis (Semua/Film/Series/Musik), dan menekan **Tonton** (trailer resmi YouTube) atau **Putar** (preview lagu 30 detik) pada modal player. Menu Creator Studio hanya tampil untuk role `creator`.
+7. **Import Katalog Eksternal** — perintah `php artisan flip:import` mengisi katalog dengan data dari API publik: Film Marvel (Wikipedia REST API + trailer YouTube), Series Drakor (TVMaze API + trailer YouTube), dan Music (iTunes Search API, preview 30 detik). Detail di bagian [Sumber Data Eksternal](#sumber-data-eksternal).
+8. **Keamanan konfigurasi** — kredensial database dan `JWT_SECRET` disimpan di `.env` (tidak ditulis di source code, tidak di-commit).
+9. **Postman Collection** — seluruh endpoint dapat diuji dengan koleksi di folder `postman/`.
 
 ## Akun Demo (Seeder)
 
@@ -106,7 +107,7 @@ Guard `api` pada `config/auth.php`:
 ],
 ```
 
-CORS pada `config/cors.php` mengizinkan `http://127.0.0.1:5500` dan `http://localhost:5500`.
+CORS pada `config/cors.php` mengizinkan `http://127.0.0.1:5500`, `http://localhost:5500`, `http://127.0.0.1:5501`, `http://localhost:5501`, `http://127.0.0.1:8000`, dan `http://localhost:8000`.
 
 ## Cara Menjalankan
 
@@ -125,16 +126,17 @@ Backend berjalan di `http://127.0.0.1:8000`.
 python -m http.server 5500 --bind 127.0.0.1
 ```
 
-Buka `http://127.0.0.1:5500` di browser. Alternatif: buka folder `frontend` di VS Code dan jalankan `index.html` dengan Live Server. Jangan membuka halaman dengan `file://`.
+Buka `http://127.0.0.1:5500` di browser. Jika port 5500 sudah dipakai aplikasi lain (misalnya Live Server VS Code), gunakan port 5501: `python -m http.server 5501 --bind 127.0.0.1` lalu buka `http://127.0.0.1:5501` (origin 5501 sudah diizinkan CORS). Alternatif: buka folder `frontend` di VS Code dan jalankan `index.html` dengan Live Server. Jangan membuka halaman dengan `file://`.
 
 ## Cara Penggunaan
 
-1. **Beranda** — katalog media dimuat dari `GET /api/media`.
+1. **Beranda** — katalog media dimuat dari `GET /api/media`; kartu bisa digeser dengan panah `←/→` (klik kartu samping atau tombol keyboard juga bisa).
 2. **Daftar** — membuat akun baru (role otomatis `user`).
-3. **Login** — token dan role disimpan di `localStorage`; menu Creator Studio hanya muncul untuk creator.
-4. **Creator Studio** — login dengan `creator@flipplay.test`, lalu tambah/edit/hapus konten dan upload thumbnail. Coba kosongkan judul untuk melihat validasi per field.
-5. **Logout** — token diblacklist di server dan dihapus di browser.
-6. **Pengujian API** — import `postman/FlipPlay_Modul5.postman_collection.json` ke Postman, pastikan `base_url` = `http://127.0.0.1:8000`, lalu jalankan request login user/creator untuk mengisi token otomatis. Pada request **13 - Creator membuat konten + thumbnail**, pilih file `postman/sample-thumbnail.png` (atau gambar lain JPG/JPEG/PNG/WEBP maks 10 MB) pada key `thumbnail`.
+3. **Login** — token dan role disimpan di `localStorage`; menu Creator Studio hanya muncul untuk creator. Contoh akun user: `alif@example.test` / `demo12345`.
+4. **Cari & Tonton (khusus setelah login)** — setelah login, kolom pencarian dan filter jenis konten muncul di bagian katalog. Tekan **Tonton** pada kartu film/series untuk memutar trailer resmi (embed YouTube) di modal player, atau **Putar** pada kartu musik untuk memutar preview lagu 30 detik (dengan cover). Saat belum login, kolom pencarian diganti ajakan Login dan tombol Tonton akan mengarahkan ke halaman login. Tekan `Esc` atau tombol `×` untuk menutup player.
+5. **Creator Studio** — login dengan `creator@flipplay.test`, lalu tambah/edit/hapus konten dan upload thumbnail. Coba kosongkan judul untuk melihat validasi per field.
+6. **Logout** — token diblacklist di server dan dihapus di browser.
+7. **Pengujian API** — import `postman/FlipPlay_Modul5.postman_collection.json` ke Postman, pastikan `base_url` = `http://127.0.0.1:8000`, lalu jalankan request login user/creator untuk mengisi token otomatis. Pada request **13 - Creator membuat konten + thumbnail**, pilih file `postman/sample-thumbnail.png` (atau gambar lain JPG/JPEG/PNG/WEBP maks 10 MB) pada key `thumbnail`.
 
 Untuk menjalankan seluruh koleksi dari terminal (Newman, Postman CLI runner) dari folder project:
 
@@ -152,8 +154,10 @@ Hasil: 25 request, 32 assertion, 0 gagal.
 |---|---|---|
 | POST | `/api/auth/register` | Registrasi pengguna (role otomatis `user`) |
 | POST | `/api/auth/login` | Login dan memperoleh JWT |
-| GET | `/api/media` | Katalog media |
+| GET | `/api/media` | Katalog media — query opsional `search` dan `type` (`film`/`series`/`game`/`music`), pagination 10 per halaman |
 | GET | `/api/media/{media}` | Detail media |
+
+Contoh: `GET /api/media?search=iron&type=film` → film Marvel yang judulnya mengandung "iron"; `GET /api/media?search=taylor&type=music` → lagu yang cocok. Field tambahan pada response media: `stream_url` (URL embed trailer YouTube atau URL preview audio m4a), `stream_type` (`iframe` / `audio`), `source` (`wikipedia` / `tvmaze` / `itunes` untuk hasil import), dan `thumbnail_url` (URL gambar eksternal untuk hasil import, atau URL storage untuk thumbnail upload creator).
 
 ### Protected (Bearer Token)
 
@@ -166,6 +170,24 @@ Hasil: 25 request, 32 assertion, 0 gagal.
 | DELETE | `/api/users/{user}/collection/{media}` | pemilik koleksi atau creator |
 | GET | `/api/users` | creator |
 | GET/POST/PUT/PATCH/DELETE | `/api/creator/media` | creator |
+
+## Sumber Data Eksternal
+
+Katalog FlipPlay dapat diisi ulang dari API publik (tanpa API key) lewat perintah Artisan:
+
+```bash
+php artisan flip:import              # import semua (Marvel, drakor, music)
+php artisan flip:import --fresh      # hapus hasil import lama lalu import ulang
+php artisan flip:import --only=music # hanya satu sumber: marvel | drakor | music
+```
+
+| Jenis | Sumber data | Yang diambil | Player |
+|---|---|---|---|
+| Film Marvel (38 film MCU) | Wikipedia REST API (`en.wikipedia.org/api/rest_v1/page/summary/...`) | judul, tahun, deskripsi, poster (`originalimage`) | Trailer resmi via embed YouTube (dicari lewat pencarian YouTube + dicek oEmbed) |
+| Series Drakor (34 judul) | TVMaze API (`api.tvmaze.com/search/shows`) | judul, tahun tayang, genre, sinopsis, poster | Trailer resmi via embed YouTube |
+| Music (80 lagu dari 28 artis) | iTunes Search API (`itunes.apple.com/search?media=music&entity=song`) | judul lagu — artis, album, genre, tahun, cover 600px | Audio preview 30 detik (`previewUrl`) + cover |
+
+Catatan: film/series diputar berupa **trailer resmi** (bukan film utuh) dan musik berupa **preview 30 detik**, karena API publik gratis tidak menyediakan streaming film/lagu penuh secara legal. Setiap item hasil import menyimpan `source` + `external_id` sehingga import ulang tidak membuat duplikat.
 
 ## Pengujian Otomatis
 
@@ -181,6 +203,7 @@ Hasil: 8 test lulus (34 assertion).
 
 - Fitur Development Challenge UAP belum diimplementasikan karena paket soal diberikan saat UAP berlangsung. Bagian ini akan diperbarui setelah fitur challenge dikerjakan.
 - Belum ada halaman frontend untuk fitur koleksi pengguna dan daftar seluruh pengguna (role creator); endpoint backend sudah tersedia dan dapat diuji lewat Postman.
+- "Tonton" untuk film/series berupa trailer resmi YouTube dan "Putar" untuk musik berupa preview 30 detik dari iTunes (bukan streaming film/lagu penuh) karena memakai API publik gratis.
 - Frontend belum memakai build tool (Vite); konfigurasi API memakai `frontend/config.js`.
 
 ## Keamanan
