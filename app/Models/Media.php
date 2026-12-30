@@ -35,4 +35,10 @@ class Media extends Model
         return $this->belongsToMany(User::class, 'media_user', 'media_id', 'user_id')
             ->withTimestamps();
     }
+
+    public function likedBy(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'media_likes', 'media_id', 'user_id')
+            ->withTimestamps();
+    }
 }

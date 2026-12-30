@@ -178,4 +178,29 @@ class FlipPlayApiTest extends TestCase
         $this->withToken($token)->getJson('/api/users/'.$owner->id.'/collection')
             ->assertOk();
     }
+
+    public function test_user_dapat_like_dan_unlike_konten(): void
+    {
+        $media = Media::create($this->mediaPayload('Konten Like'));
+
+        $this->postJson('/api/media/'.$media->id.'/like')->assertUnauthorized();
+
+        $user = $this->makeUser('user');
+        $token = $this->tokenFor($user);
+
+        $this->withToken($token)->postJson('/api/media/'.$media->id.'/like')
+            ->assertOk()
+            ->assertJsonPath('data.liked', true)
+            ->assertJsonPath('data.likes_count', 1);
+
+        $this->withToken($token)->getJson('/api/media/'.$media->id)
+            ->assertOk()
+            ->assertJsonPath('data.likes_count', 1)
+            ->assertJsonPath('data.is_liked', true);
+
+        $this->withToken($token)->postJson('/api/media/'.$media->id.'/like')
+            ->assertOk()
+            ->assertJsonPath('data.liked', false)
+            ->assertJsonPath('data.likes_count', 0);
+    }
 }

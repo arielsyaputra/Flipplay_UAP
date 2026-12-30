@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail - FlipPlay</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0a0a'/%3E%3Ctext x='32' y='47' font-family='Arial' font-weight='900' font-style='italic' font-size='42' text-anchor='middle' fill='%23f3f1ec'%3EF%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-detail">
+<header class="topbar">
+    <a class="brand" href="index.html">FlipPlay</a>
+    <nav class="nav-center" aria-label="Navigasi utama">
+        <a href="index.html">Beranda</a>
+        <a href="index.html#catalog">Katalog</a>
+        <a id="creator-menu" class="hidden" href="creator.html">Creator Studio</a>
+    </nav>
+    <nav class="nav-right" aria-label="Akun">
+        <a id="login-menu" href="login.html">Login</a>
+        <a id="register-menu" href="register.html">Daftar</a>
+        <button id="logout-button" class="link-button hidden" type="button">Logout</button>
+    </nav>
+</header>
+
+<main class="container detail-layout">
+    <p class="crumb detail-crumb"><a href="index.html">Home</a> / <a href="index.html#catalog">Katalog</a> / <span id="detail-crumb">Detail</span></p>
+    <p id="detail-status" class="status detail-status" role="status">Memuat konten...</p>
+
+    <article id="detail-content" class="detail-grid hidden">
+        <div class="detail-poster">
+            <div class="deck-frame" id="detail-frame"></div>
+        </div>
+        <div class="detail-info">
+            <h1 class="detail-title" id="detail-title"></h1>
+            <p class="detail-meta" id="detail-meta"></p>
+            <p class="detail-desc" id="detail-desc"></p>
+            <div class="detail-actions">
+                <button id="like-button" class="button like-button" type="button" aria-pressed="false">♥ Suka</button>
+                <span id="like-count" class="like-count">0 suka</span>
+                <button id="share-button" class="button button-outline" type="button">Share</button>
+                <button id="watch-button" class="button button-outline hidden" type="button">▶ Tonton</button>
+            </div>
+            <p id="share-feedback" class="share-feedback" role="status"></p>
+        </div>
+    </article>
+</main>
+
+<div id="player-modal" class="player-modal hidden" role="dialog" aria-modal="true" aria-labelledby="player-title">
+    <div class="player-backdrop" data-close="1"></div>
+    <div class="player-dialog">
+        <button class="player-close" id="player-close" type="button" aria-label="Tutup">&times;</button>
+        <div class="player-stage" id="player-stage"></div>
+        <div class="player-info">
+            <p class="crumb" id="player-type"></p>
+            <h3 id="player-title"></h3>
+            <p class="muted" id="player-meta"></p>
+        </div>
+    </div>
+</div>
+
+<script src="config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
+<script src="js/detail.js"></script>
+</body>
+</html>

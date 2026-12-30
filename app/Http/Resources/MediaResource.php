@@ -24,6 +24,8 @@ class MediaResource extends JsonResource
             'stream_url' => $this->stream_url,
             'stream_type' => $this->stream_type,
             'source' => $this->source,
+            'likes_count' => $this->whenCounted('likedBy'),
+            'is_liked' => (bool) ($this->is_liked ?? false),
             'collections_count' => $this->whenCounted('users'),
             'users' => UserResource::collection($this->whenLoaded('users')),
             'created_at' => $this->created_at?->toIso8601String(),

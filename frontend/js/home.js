@@ -4,10 +4,6 @@ let activeIndex = 0;
 let searchQuery = '';
 let typeFilter = '';
 
-function isLoggedIn() {
-    return Boolean(localStorage.getItem('token'));
-}
-
 function makePlaceholder(media) {
     const wrap = document.createDocumentFragment();
     const initial = document.createElement('span');
@@ -58,9 +54,9 @@ function makeMediaCard(media, index) {
     description.textContent = media.description || 'Belum ada deskripsi.';
     body.append(type, title, meta, description);
 
+    const actions = document.createElement('div');
+    actions.className = 'card-actions';
     if (media.stream_url) {
-        const actions = document.createElement('div');
-        actions.className = 'card-actions';
         const watch = document.createElement('button');
         watch.type = 'button';
         watch.className = 'button watch-btn';
@@ -70,11 +66,23 @@ function makeMediaCard(media, index) {
             openPlayer(media);
         });
         actions.appendChild(watch);
-        body.appendChild(actions);
     }
+    const detail = document.createElement('a');
+    detail.className = 'button button-outline watch-btn';
+    detail.href = `detail.html?id=${encodeURIComponent(media.id)}`;
+    detail.textContent = 'Detail';
+    detail.addEventListener('click', (event) => event.stopPropagation());
+    actions.appendChild(detail);
+    body.appendChild(actions);
 
     card.append(frame, label, body);
-    card.addEventListener('click', () => setActive(index));
+    card.addEventListener('click', () => {
+        if (index === activeIndex) {
+            window.location.href = `detail.html?id=${encodeURIComponent(media.id)}`;
+        } else {
+            setActive(index);
+        }
+    });
     return card;
 }
 
@@ -100,72 +108,6 @@ function setActive(index) {
     if (!total) return;
     activeIndex = ((index % total) + total) % total;
     layoutDeck();
-}
-
-function openPlayer(media) {
-    if (!isLoggedIn()) {
-        sessionStorage.setItem('flashMessage', 'Silakan login dulu untuk menonton konten.');
-        window.location.href = 'login.html';
-        return;
-    }
-    if (!media.stream_url) return;
-
-    const modal = document.getElementById('player-modal');
-    const stage = document.getElementById('player-stage');
-    if (!modal || !stage) return;
-    stage.replaceChildren();
-    stage.classList.remove('is-audio');
-
-    if (media.stream_type === 'audio') {
-        stage.classList.add('is-audio');
-        if (media.thumbnail_url) {
-            const cover = document.createElement('img');
-            cover.className = 'player-cover';
-            cover.src = media.thumbnail_url;
-            cover.alt = `Cover ${media.title}`;
-            stage.appendChild(cover);
-        }
-        const audio = document.createElement('audio');
-        audio.className = 'player-audio';
-        audio.controls = true;
-        audio.autoplay = true;
-        audio.src = media.stream_url;
-        stage.appendChild(audio);
-    } else if (media.stream_type === 'iframe') {
-        const frame = document.createElement('iframe');
-        frame.className = 'player-frame';
-        frame.src = media.stream_url + (media.stream_url.includes('?') ? '&' : '?') + 'autoplay=1';
-        frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
-        frame.allowFullscreen = true;
-        frame.title = `Tonton ${media.title}`;
-        stage.appendChild(frame);
-    } else if (media.stream_type === 'video') {
-        const video = document.createElement('video');
-        video.className = 'player-frame';
-        video.controls = true;
-        video.autoplay = true;
-        video.src = media.stream_url;
-        stage.appendChild(video);
-    } else {
-        const note = document.createElement('p');
-        note.className = 'muted';
-        note.textContent = 'Media untuk konten ini belum tersedia.';
-        stage.appendChild(note);
-    }
-
-    document.getElementById('player-type').textContent = `${media.type || 'media'}${media.release_year ? ` • ${media.release_year}` : ''}`;
-    document.getElementById('player-title').textContent = media.title;
-    document.getElementById('player-meta').textContent = media.genre || '';
-    modal.classList.remove('hidden');
-    document.body.classList.add('modal-open');
-}
-
-function closePlayer() {
-    const modal = document.getElementById('player-modal');
-    if (!modal || modal.classList.contains('hidden')) return;
-    document.getElementById('player-stage')?.replaceChildren();
-    modal.classList.add('hidden');
-    document.body.classList.remove('modal-open');
 }
 
 async function getMedia(page = 1) {
@@ -246,12 +188,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
         if (event.key === 'ArrowLeft') setActive(activeIndex - 1);
         if (event.key === 'ArrowRight') setActive(activeIndex + 1);
-    });
-
-    document.getElementById('player-close')?.addEventListener('click', closePlayer);
-    document.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', closePlayer));
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') closePlayer();
     });
 
     const word = document.getElementById('hero-word');

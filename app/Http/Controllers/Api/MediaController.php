@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\SaveMediaRequest;
 use App\Http\Resources\MediaResource;
 use App\Models\Media;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -22,6 +23,8 @@ class MediaController extends Controller
             'type' => ['sometimes', 'nullable', Rule::in(['film', 'series', 'game', 'music'])],
         ]);
 
+        $user = $this->authenticatedUser($request);
+
         $items = Media::query()
             ->when(!empty($filters['search']), function ($query) use ($filters): void {
                 $term = '%' . $filters['search'] . '%';
@@ -34,7 +37,12 @@ class MediaController extends Controller
             ->when(!empty($filters['type']), function ($query) use ($filters): void {
                 $query->where('type', $filters['type']);
             })
-            ->withCount('users')
+            ->withCount(['users', 'likedBy'])
+            ->when($user, function ($query) use ($user): void {
+                $query->withExists(['likedBy as is_liked' => function ($sub) use ($user): void {
+                    $sub->where('media_likes.user_id', $user->id);
+                }]);
+            })
             ->orderBy('id')
             ->paginate(10)
             ->withQueryString();
@@ -42,9 +50,23 @@ class MediaController extends Controller
         return MediaResource::collection($items);
     }
 
-    public function show(Media $media): MediaResource
+    public function show(Request $request, Media $media): MediaResource
     {
-        return new MediaResource($media->load('users'));
+        $user = $this->authenticatedUser($request);
+
+        $media->load('users')->loadCount(['users', 'likedBy']);
+        $media->setAttribute('is_liked', $user ? $media->likedBy()->where('user_id', $user->id)->exists() : false);
+
+        return new MediaResource($media);
+    }
+
+    private function authenticatedUser(Request $request): ?User
+    {
+        try {
+            return auth('api')->user();
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     // Seluruh method tulis di controller ini hanya dipanggil dari route Creator Studio.

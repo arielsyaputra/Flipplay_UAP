@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CollectionController;
 use App\Http\Controllers\Api\MediaController;
+use App\Http\Controllers\Api\MediaLikeController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -29,6 +30,9 @@ Route::middleware('auth:api')->group(function (): void {
     Route::get('users/{user}/collection', [CollectionController::class, 'index']);
     Route::post('users/{user}/collection', [CollectionController::class, 'store']);
     Route::delete('users/{user}/collection/{media}', [CollectionController::class, 'destroy']);
+
+    // LIKE: pengguna yang login dapat menyukai / membatalkan suka pada konten.
+    Route::post('media/{media}/like', [MediaLikeController::class, 'toggle']);
 
     // CREATOR STUDIO: seluruh operasi CRUD konten hanya untuk role creator.
     Route::prefix('creator')->middleware('role:creator')->group(function (): void {
